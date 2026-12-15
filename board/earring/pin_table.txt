@@ -1,0 +1,91 @@
+--- AE1 RFECA3216060A1T C127620
+     1 None           RF_ANT
+     2 None           ANT_NC
+--- J1 MX1.25 2P C2905009
+     1 None           BATT_IN
+     2 None           GND
+     3 None           
+     4 None           
+--- LED1 SK6805-EC20 C2890036
+     1 GND            LED_GND
+     2 DIN            LED_DIN
+     3 VDD            VBAT
+     4 DOUT           LED_D2
+--- LED2 SK6805-EC20 C2890036
+     1 GND            LED_GND
+     2 DIN            LED_D2
+     3 VDD            VBAT
+     4 DOUT           LED_D3
+--- LED3 SK6805-EC20 C2890036
+     1 GND            LED_GND
+     2 DIN            LED_D3
+     3 VDD            VBAT
+     4 DOUT           
+--- Q1 AO3401A C15127
+     1 G              GND
+     2 S              VBAT
+     3 D              BATT_IN
+--- Q2 AO3400A C20917
+     1 G              LED_PWR
+     2 S              GND
+     3 D              LED_GND
+--- U1 ESP32-C3FH4 C2858491
+       None           
+       None           
+       None           
+       None           
+       None           
+     1 LNA_IN         RF_LNA
+     2 VDD3P3         +3V3
+     3 VDD3P3         +3V3
+     4 XTAL_32K_P     
+     5 XTAL_32K_N     
+     6 GPIO2          STRAP2
+     7 CHIP_EN        EN
+     8 GPIO3          VIN_SENSE
+     9 MTMS           VBAT_ADC
+    10 MTDI           HALL
+    11 VDD3P3_RTC     +3V3
+    12 MTCK           LED_DIN
+    13 MTDO           
+    14 GPIO8          STRAP8
+    15 GPIO9          BOOT
+    16 GPIO10         CHRG
+    17 VDD3P3_CPU     +3V3
+    18 VDD_SPI        VDD_SPI
+    19 SPIHD          
+    20 SPIWP          
+    21 SPICS0         
+    22 SPICLK         
+    23 SPID           
+    24 SPIQ           
+    25 GPIO18         USB_DM
+    26 GPIO19         USB_DP
+    27 U0RXD          LED_PWR
+    28 U0TXD          
+    29 XTAL_N         XTAL_N
+    30 XTAL_P         XTAL_P
+    31 VDDA           +3V3
+    32 VDDA           +3V3
+    33 EP             GND
+--- U2 ME6211C33 C82942
+     1 VIN            VBAT
+     2 VSS            GND
+     3 CE             VBAT
+     4 NC             
+     5 VOUT           +3V3
+--- U3 TP4054 C32574
+     1 CHRG           CHRG
+     2 GND            GND
+     3 BAT            VBAT
+     4 VCC            VIN
+     5 PROG           PROG
+--- U4 DRV5032FA C140921
+     1 VCC            +3V3
+     2 OUT            HALL
+     3 GND            GND
+--- Y1 40MHz C20885029
+     1 None           XTAL_P
+     2 GND            GND
+     3 None           XTAL_N
+     4 GND            GND

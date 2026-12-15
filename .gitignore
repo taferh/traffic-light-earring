@@ -1,0 +1,5 @@
+board/ee/
+*.kicad_prl
+__pycache__/
+.pytest_cache/
+secrets.h

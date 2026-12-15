@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<title>Earrings Remote</title>
+<style>
+  :root {
+    --bg: #0b0d10; --panel: #15181d; --panel-2: #1c2026; --line: #2a2f37;
+    --text: #e9edf2; --muted: #8b94a1;
+    --red: #ff3a2a; --amber: #ffa000; --green: #00e69a; --blue: #4aa3ff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: max(16px, env(safe-area-inset-top)) 16px 32px;
+  }
+  main { max-width: 440px; margin: 0 auto; display: grid; gap: 14px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px 6px; }
+  h1 { font-size: 20px; margin: 0; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+  h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 0 0 12px; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  .connect { width: 100%; padding: 16px; border-radius: 14px; font-weight: 600; font-size: 17px;
+    background: linear-gradient(135deg, #1f8f66, #00b07a); color: #04130d; }
+  .ears { display: grid; gap: 10px; }
+  .ear { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .ear .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .ear .name { font-weight: 600; }
+  .ear .sub { color: var(--muted); font-size: 13px; }
+  .ear .btns { display: flex; gap: 6px; }
+  .ear .btns button { padding: 8px 10px; border-radius: 10px; background: #0d1013; border: 1px solid var(--line); font-size: 13px; }
+  .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 6px; }
+  .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .mode { background: var(--panel-2); border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 12px 4px 9px; display: grid; justify-items: center; gap: 7px; font-size: 13px; }
+  .mode:active { transform: scale(.97); }
+  .mode[aria-pressed="true"] { border-color: var(--green); box-shadow: 0 0 0 3px #00e69a22; }
+  .head { width: 18px; height: 42px; border-radius: 5px; background: #e3aa18; display: grid; gap: 3px; padding: 3px; }
+  .head i { display: block; border-radius: 50%; background: #2a2a2a; }
+  .m0 i:nth-child(3) { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .m1 i:nth-child(2) { background: var(--amber); box-shadow: 0 0 6px var(--amber); animation: blink 1.33s steps(1) infinite; }
+  .m2 i:nth-child(1) { background: var(--red); box-shadow: 0 0 6px var(--red); animation: blink 1.33s steps(1) infinite; }
+  .m3 i { animation: chase 1.2s steps(1) infinite; }
+  .m3 i:nth-child(2) { animation-delay: -.4s; } .m3 i:nth-child(3) { animation-delay: -.8s; }
+  .m4 i { background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+  .m5 i:nth-child(1) { background: #ff3ad0; } .m5 i:nth-child(3) { background: #3affd0; }
+  .m6 i { background: var(--custom, #ff3c8c); box-shadow: 0 0 6px var(--custom, #ff3c8c); }
+  @keyframes blink { 50% { background: #2a2a2a; box-shadow: none; } }
+  @keyframes chase { 0% { background: #ff4fd8; } 33% { background: #2a2a2a; } }
+  .row { display: flex; align-items: center; gap: 12px; }
+  input[type=range] { flex: 1; accent-color: var(--green); height: 32px; }
+  input[type=color] { width: 56px; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); padding: 3px; }
+  .val { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .two button { padding: 13px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); font-weight: 600; }
+  .update { width: 100%; padding: 13px; border-radius: 12px; background: transparent; border: 1px dashed var(--line); color: var(--muted); }
+  .update.armed { border: 1px solid var(--amber); color: var(--amber); }
+  .hint { color: var(--muted); font-size: 13px; margin: 10px 2px 0; }
+  .warn { background: #2a1a0c; border-color: #6b4310; color: #ffc77a; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Earrings</h1>
+  </header>
+
+  <section class="warn" id="unsupported" hidden>
+    This browser cannot use Bluetooth. Open this page in Chrome on Android, from an https:// address.
+  </section>
+
+  <button class="connect" id="add">Connect an earring</button>
+
+  <section>
+    <h2>Connected</h2>
+    <div class="ears" id="ears"><div class="empty">None yet. Tap the earring twice with the magnet,
+      or lift it out of its case: it listens for 5 minutes.</div></div>
+  </section>
+
+  <section>
+    <h2>Mode (both earrings)</h2>
+    <div class="modes" id="modes"></div>
+  </section>
+
+  <section>
+    <h2>Colour mode</h2>
+    <div class="row">
+      <input type="color" id="color" value="#ff3c8c" disabled>
+      <span class="hint" style="margin:0">Picks the colour and switches both earrings to it.</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Brightness</h2>
+    <div class="row">
+      <input type="range" id="bright" min="8" max="255" value="90" disabled>
+      <span class="val" id="brightVal">–</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Together</h2>
+    <div class="two">
+      <button id="sync" disabled>Sync blink</button>
+      <button id="off" disabled>Lights off</button>
+    </div>
+    <p class="hint">Sync restarts both earrings at the same moment (it also happens when the second
+      one connects). After "Lights off", a magnet tap wakes an earring.</p>
+  </section>
+
+  <section>
+    <h2>Firmware</h2>
+    <button class="update" id="update" disabled>Update firmware (connected earrings)</button>
+    <p class="hint">Puts the earrings on your home Wi-Fi for 5 minutes, to receive new firmware from
+      the computer. A magnet tap cancels.</p>
+  </section>
+</main>
+
+<script>
+// Must match TrafficLightEarring.ino
+const SVC    = '6f5a1001-3c2b-4d8e-9a71-1b2c3d4e5f60';
+const UUID = { MODE: '6f5a1002-3c2b-4d8e-9a71-1b2c3d4e5f60', BRIGHT: '6f5a1003-3c2b-4d8e-9a71-1b2c3d4e5f60',
+  BATTERY: '6f5a1004-3c2b-4d8e-9a71-1b2c3d4e5f60', COMMAND: '6f5a1005-3c2b-4d8e-9a71-1b2c3d4e5f60',
+  COLOR: '6f5a1006-3c2b-4d8e-9a71-1b2c3d4e5f60', STATUS: '6f5a1007-3c2b-4d8e-9a71-1b2c3d4e5f60' };
+const MODES = ['Traffic', 'Yellow', 'Red', 'Chase', 'Rainbow', 'Party', 'Colour'];
+const CMD = { SYNC: 1, IDENTIFY: 2, UPDATE: 3, OFF: 4 };
+
+const $ = id => document.getElementById(id);
+const ears = [];          // { device, ch, queue, mv, status }
+
+// Bluetooth allows one operation at a time per device: queue them per earring.
+function op(e, fn) { e.queue = e.queue.then(fn, fn); return e.queue; }
+const send = (e, k, bytes) => op(e, () => e.ch[k].writeValue(new Uint8Array(bytes)));
+const all = (k, bytes) => Promise.all(ears.map(e => send(e, k, bytes).catch(() => {})));
+
+for (let i = 0; i < MODES.length; i++) {
+  const b = document.createElement('button');
+  b.className = 'mode'; b.dataset.mode = i; b.disabled = true; b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = `<span class="head m${i}"><i></i><i></i><i></i></span>${MODES[i]}`;
+  b.onclick = () => { showMode(i); all('MODE', [i]).then(() => all('COMMAND', [CMD.SYNC])); };
+  $('modes').append(b);
+}
+function showMode(m) {
+  document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.mode === m)));
+}
+
+function batteryPercent(mv) {
+  const pts = [[3300, 0], [3600, 10], [3700, 30], [3800, 55], [3900, 70], [4000, 82], [4100, 92], [4200, 100]];
+  if (mv <= pts[0][0]) return 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [v1, p1] = pts[i], [v0, p0] = pts[i - 1];
+    if (mv <= v1) return Math.round(p0 + (p1 - p0) * (mv - v0) / (v1 - v0));
+  }
+  return 100;
+}
+
+function render() {
+  const box = $('ears');
+  box.innerHTML = '';
+  if (!ears.length) {
+    box.innerHTML = '<div class="empty">None yet. Tap the earring twice with the magnet, or lift it out of its case: it listens for 5 minutes.</div>';
+  }
+  for (const e of ears) {
+    const st = e.status || 0;
+    const bat = e.mv ? batteryPercent(e.mv) + '% (' + (e.mv / 1000).toFixed(2) + ' V)' : '–';
+    const extra = st & 4 ? ' · Wi-Fi update mode' : st & 2 ? ' · charging' : st & 1 ? ' · on the charger' : '';
+    const row = document.createElement('div');
+    row.className = 'ear';
+    row.innerHTML = `<span class="dot"></span><div><div class="name">${e.device.name}</div>
+      <div class="sub">Battery ${bat}${extra}</div></div>
+      <div class="btns"><button data-a="id">Blink</button><button data-a="x">×</button></div>`;
+    row.querySelector('[data-a=id]').onclick = () => send(e, 'COMMAND', [CMD.IDENTIFY]);
+    row.querySelector('[data-a=x]').onclick = () => e.device.gatt.disconnect();
+    box.append(row);
+  }
+  const on = ears.length > 0;
+  document.querySelectorAll('.mode, #bright, #color, #sync, #off, #update').forEach(x => x.disabled = !on);
+  $('add').textContent = ears.length >= 2 ? 'Connect another earring' : ears.length ? 'Connect the second earring' : 'Connect an earring';
+  keepAwake(on);
+}
+
+async function addEarring() {
+  const device = await navigator.bluetooth.requestDevice({
+    filters: [{ namePrefix: 'Earring' }, { services: [SVC] }], optionalServices: [SVC] });
+  if (ears.some(e => e.device.id === device.id)) return;      // already connected
+  const e = { device, ch: {}, queue: Promise.resolve(), mv: 0, status: 0 };
+  device.addEventListener('gattserverdisconnected', () => {
+    const i = ears.indexOf(e); if (i >= 0) ears.splice(i, 1); render();
+  });
+  const server = await device.gatt.connect();
+  const svc = await server.getPrimaryService(SVC);
+  for (const [k, u] of Object.entries(UUID)) e.ch[k] = await svc.getCharacteristic(u);
+  const mode = (await e.ch.MODE.readValue()).getUint8(0);
+  const b = (await e.ch.BRIGHT.readValue()).getUint8(0);
+  e.mv = (await e.ch.BATTERY.readValue()).getUint16(0, true);
+  e.status = (await e.ch.STATUS.readValue()).getUint8(0);
+  e.ch.BATTERY.addEventListener('characteristicvaluechanged', ev => { e.mv = ev.target.value.getUint16(0, true); render(); });
+  e.ch.STATUS.addEventListener('characteristicvaluechanged', ev => { e.status = ev.target.value.getUint8(0); render(); });
+  e.ch.MODE.addEventListener('characteristicvaluechanged', ev => showMode(ev.target.value.getUint8(0)));
+  await e.ch.BATTERY.startNotifications();
+  await e.ch.STATUS.startNotifications();
+  await e.ch.MODE.startNotifications();
+  ears.push(e);
+  if (ears.length === 1) {                     // the first earring sets the controls
+    showMode(mode);
+    $('bright').value = b; $('brightVal').textContent = Math.round(b / 2.55) + '%';
+    const c = new Uint8Array((await e.ch.COLOR.readValue()).buffer);
+    $('color').value = '#' + [...c].map(x => x.toString(16).padStart(2, '0')).join('');
+    document.documentElement.style.setProperty('--custom', $('color').value);
+  } else {                                     // match the first one, then blink in step
+    const m = +document.querySelector('.mode[aria-pressed=true]')?.dataset.mode || 0;
+    await send(e, 'MODE', [m]);
+    await send(e, 'BRIGHT', [+$('bright').value]);
+    await send(e, 'COLOR', hexToRgb($('color').value));
+    await all('COMMAND', [CMD.SYNC]);
+  }
+  render();
+}
+
+$('add').onclick = async () => {
+  try { await addEarring(); }
+  catch (err) { if (err.name !== 'NotFoundError') alertHint('Failed: ' + err.message); }
+};
+function alertHint(t) { const s = document.querySelector('#ears .empty'); if (s) s.textContent = t; }
+
+$('sync').onclick = () => all('COMMAND', [CMD.SYNC]);
+$('off').onclick = () => all('COMMAND', [CMD.OFF]);
+
+const hexToRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+$('color').oninput = ev => {
+  document.documentElement.style.setProperty('--custom', ev.target.value);
+  latest('COLOR', hexToRgb(ev.target.value), () => { showMode(6); return all('MODE', [6]); });
+};
+$('bright').oninput = ev => {
+  const v = +ev.target.value;
+  $('brightVal').textContent = Math.round(v / 2.55) + '%';
+  latest('BRIGHT', [v]);
+};
+// While a slider or the colour wheel moves, send at most one value at a time and always the latest.
+const pending = {}, sending = {};
+function latest(k, bytes, after) {
+  pending[k] = bytes;
+  if (sending[k]) return;
+  sending[k] = true;
+  (async () => {
+    while (pending[k]) { const x = pending[k]; pending[k] = null; await all(k, x); }
+    sending[k] = false;
+    if (after) after();
+  })();
+}
+
+let armTimer = null;
+$('update').onclick = () => {
+  const b = $('update');
+  if (!b.classList.contains('armed')) {
+    b.classList.add('armed'); b.textContent = 'Tap again to start update mode';
+    armTimer = setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Update firmware (connected earrings)'; }, 4000);
+    return;
+  }
+  clearTimeout(armTimer);
+  b.classList.remove('armed'); b.textContent = 'Update mode started';
+  all('COMMAND', [CMD.UPDATE]);
+};
+
+let wakeLock = null;
+async function keepAwake(on) {
+  try {
+    if (on && !wakeLock && 'wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => wakeLock = null);
+    } else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) { /* page hidden: tried again when it is visible */ }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && ears.length) keepAwake(true);
+});
+
+if (!navigator.bluetooth) { $('unsupported').hidden = false; $('add').disabled = true; }
+render();
+</script>
+</body>
+</html>
